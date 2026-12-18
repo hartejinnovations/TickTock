@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { IconBag, IconHeart, IconMenu, IconSearch, IconUser } from './Icons';
 
 export function Header() {
   const { cartCount, wishlist, user, logout } = useStore();
@@ -17,7 +18,7 @@ export function Header() {
     <header className="header">
       <div className="announce">Complimentary shipping on orders above ₹10,000 · 2-year warranty on premium watches</div>
       <div className="container nav">
-        <button className="icon-btn burger" aria-label="Toggle menu" onClick={() => setOpen(!open)}>☰</button>
+        <button className="icon-btn burger" aria-label="Toggle menu" onClick={() => setOpen(!open)}><IconMenu /></button>
         <Link to="/" className="logo" onClick={close}>Tick<span>Tock</span></Link>
         <nav className={`links ${open ? 'open' : ''}`}>
           <NavLink to="/" end onClick={close}>Home</NavLink>
@@ -32,19 +33,19 @@ export function Header() {
         </nav>
         <form className="search desktop-only" onSubmit={submit} role="search">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search watches by name…" aria-label="Search watches" />
-          <button aria-label="Search">⌕</button>
+          <button aria-label="Search"><IconSearch /></button>
         </form>
         <div className="actions">
           {user ? (
             <div className="account">
-              <Link to="/orders" className="icon-btn" title="My orders">👤 <span className="desktop-only">{user.name.split(' ')[0]}</span></Link>
+              <Link to="/orders" className="icon-btn" title="My orders"><IconUser /> <span className="desktop-only">{user.name.split(' ')[0]}</span></Link>
               <button className="link-btn" onClick={() => { logout(); nav('/'); }}>Logout</button>
             </div>
           ) : (
-            <Link to="/login" className="icon-btn">Login</Link>
+            <Link to="/login" className="icon-btn" aria-label="Login"><IconUser /> <span className="desktop-only">Login</span></Link>
           )}
-          <Link to="/wishlist" className="icon-btn" aria-label="Wishlist">♡<b className="badge">{wishlist.length}</b></Link>
-          <Link to="/cart" className="icon-btn" aria-label="Cart">🛒<b className="badge" data-testid="cart-count">{cartCount}</b></Link>
+          <Link to="/wishlist" className="icon-btn" aria-label="Wishlist"><IconHeart /><b className="badge">{wishlist.length}</b></Link>
+          <Link to="/cart" className="icon-btn" aria-label="Cart"><IconBag /><b className="badge" data-testid="cart-count">{cartCount}</b></Link>
         </div>
       </div>
     </header>
