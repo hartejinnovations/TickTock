@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { formatINR } from '../lib/utils';
@@ -12,6 +12,7 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
   const nav = useNavigate();
+  useEffect(() => { setQty(1); setView(0); }, [id]);
   const p = getProduct(id ?? '');
   if (!p) return <NotFound />;
   const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);

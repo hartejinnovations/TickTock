@@ -52,12 +52,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(() => load(K.orders, [] as Order[]));
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  useEffect(() => save(K.products, products), [products]);
-  useEffect(() => save(K.users, users), [users]);
-  useEffect(() => save(K.session, sessionId), [sessionId]);
-  useEffect(() => save(K.cart, cart), [cart]);
-  useEffect(() => save(K.wish, wishlist), [wishlist]);
-  useEffect(() => save(K.orders, orders), [orders]);
+  useEffect(() => { save(K.products, products); }, [products]);
+  useEffect(() => { save(K.users, users); }, [users]);
+  useEffect(() => { save(K.session, sessionId); }, [sessionId]);
+  useEffect(() => { save(K.cart, cart); }, [cart]);
+  useEffect(() => { save(K.wish, wishlist); }, [wishlist]);
+  useEffect(() => { save(K.orders, orders); }, [orders]);
 
   // Seed the default administrator account once.
   useEffect(() => {
