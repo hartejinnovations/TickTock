@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as RPE } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { formatINR } from '../lib/utils';
@@ -11,29 +11,55 @@ export default function ProductDetail() {
   const { getProduct, products, cart, addToCart, toggleWishlist, inWishlist } = useStore();
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
+  const [angle, setAngle] = useState(0);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const drag = useRef<number | null>(null);
   const nav = useNavigate();
-  useEffect(() => { setQty(1); setView(0); }, [id]);
+  useEffect(() => { setQty(1); setView(0); setAngle(0); }, [id]);
   const p = getProduct(id ?? '');
   if (!p) return <NotFound />;
   const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
-  const views = [{ s: 1, r: 0 }, { s: 1.25, r: -12 }, { s: 0.9, r: 10 }];
+  const views = [
+    { label: 'Main', t: 'none', bg: '' },
+    { label: 'Front', t: 'scale(1.1)', bg: '' },
+    { label: 'Side', t: 'rotateY(62deg)', bg: '' },
+    { label: 'Dial close-up', t: 'scale(2.3) translateY(0%)', bg: '' },
+    { label: 'Strap detail', t: 'scale(2) translateY(-28%)', bg: '' },
+    { label: 'Lifestyle', t: 'rotate(-14deg) scale(.95)', bg: 'lifestyle' },
+  ];
+  const onDown = (e: RPE) => { drag.current = e.clientX; (e.target as Element).setPointerCapture?.(e.pointerId); };
+  const onMove = (e: RPE) => {
+    if (drag.current !== null) { setAngle((a) => a + (e.clientX - drag.current!) * 0.6); drag.current = e.clientX; return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  };
+  const strap = p.specs.Strap ?? (p.category === 'Smart Watches' ? 'Silicone sport strap' : 'Leather strap');
+  const caseMat = p.specs['Case Material'] ?? (p.category === 'Smart Watches' ? 'Aluminium alloy' : 'Stainless steel');
 
   return (
     <div className="container page">
       <div className="crumbs"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / <span>{p.name}</span></div>
       <div className="pdp">
         <div className="gallery">
-          <div className="gallery-main">
-            <div style={{ transform: `scale(${views[view].s}) rotate(${views[view].r}deg)`, transition: 'transform .5s ease' }}><WatchArt p={p} size={280} /></div>
+          <div className={`gallery-main ${views[view].bg}`} onPointerDown={onDown} onPointerMove={onMove}
+            onPointerUp={() => { drag.current = null; }} onPointerLeave={() => { drag.current = null; setZoom(null); }}
+            title="Drag to rotate · hover to zoom" data-testid="gallery">
+            <div className="stage" style={{ transform: `rotateY(${angle}deg)` }}>
+              <div key={view} className="view-anim" style={{ transform: zoom && view < 3 ? `scale(1.8)` : views[view].t, transformOrigin: zoom && view < 3 ? `${zoom.x}% ${zoom.y}%` : 'center' }}>
+                <WatchArt p={p} size={280} />
+              </div>
+            </div>
+            <span className="gallery-hint">⟲ Drag to rotate · hover to zoom</span>
           </div>
           <div className="thumbs">
             {views.map((v, i) => (
-              <button key={i} className={view === i ? 'on' : ''} onClick={() => setView(i)} aria-label={`View image ${i + 1}`}>
-                <div style={{ transform: `scale(${v.s}) rotate(${v.r}deg)` }}><WatchArt p={p} size={50} /></div>
+              <button key={v.label} className={`${view === i ? 'on' : ''} ${v.bg}`} onClick={() => { setView(i); setAngle(0); }} aria-label={`${v.label} view`} title={v.label}>
+                <div style={{ transform: v.t }}><WatchArt p={p} size={50} /></div>
               </button>
             ))}
           </div>
+          <p className="muted small">Viewing: {views[view].label}. Images are TickTock studio renders of this model.</p>
         </div>
         <div className="pdp-info">
           <span className="eyebrow">{p.brand} · {p.category}</span>
@@ -45,6 +71,11 @@ export default function ProductDetail() {
           </div>
           <p className="muted small">Inclusive of all taxes calculated at checkout.</p>
           <p className="desc">{p.description}</p>
+          <div className="attrs">
+            <div><span>Available colour</span><b><i className="swatch" style={{ background: p.dial }} /> Dial <i className="swatch" style={{ background: p.strap }} /> Strap</b></div>
+            <div><span>Strap</span><b>{strap}</b></div>
+            <div><span>Case material</span><b>{caseMat}</b></div>
+          </div>
           <p className={p.stock > 0 ? 'stock in' : 'stock out'}>{p.stock > 0 ? (p.stock <= 5 ? `Only ${p.stock} left in stock` : 'In stock') : 'Out of stock'}</p>
           <div className="buy-row">
             <div className="qty" aria-label="Quantity">

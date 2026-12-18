@@ -9,7 +9,9 @@ export default function ProductCard({ p }: { p: Product }) {
   const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
   const wished = inWishlist(p.id);
   return (
-    <article className="card" data-testid="product-card">
+    <article className="card" data-testid="product-card"
+      onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5; e.currentTarget.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`); e.currentTarget.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`); }}
+      onMouseLeave={(e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); }}>
       <div className="card-media">
         {off > 0 && <span className="tag">-{off}%</span>}
         <button className={`wish ${wished ? 'on' : ''}`} onClick={() => toggleWishlist(p.id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}>

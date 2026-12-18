@@ -13,6 +13,11 @@ import Orders, { OrderConfirmation } from './pages/Orders';
 import Admin from './pages/Admin';
 import NotFound from './pages/NotFound';
 
+function PageTransition({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return <div key={pathname} className="page-transition">{children}</div>;
+}
+
 function ScrollTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -26,6 +31,7 @@ export default function App() {
         <ScrollTop />
         <Header />
         <main>
+          <PageTransition>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
@@ -41,6 +47,7 @@ export default function App() {
             <Route path="/admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageTransition>
         </main>
         <Footer />
         <Toasts />
