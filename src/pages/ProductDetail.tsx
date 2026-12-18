@@ -8,7 +8,7 @@ import NotFound from './NotFound';
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { getProduct, products, addToCart, toggleWishlist, inWishlist } = useStore();
+  const { getProduct, products, cart, addToCart, toggleWishlist, inWishlist } = useStore();
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
   const nav = useNavigate();
@@ -53,7 +53,7 @@ export default function ProductDetail() {
               <button onClick={() => setQty((q) => Math.min(p.stock, q + 1))} aria-label="Increase quantity">+</button>
             </div>
             <button className="btn btn-dark" disabled={p.stock <= 0} onClick={() => addToCart(p.id, qty)}>Add to Cart</button>
-            <button className="btn btn-gold" disabled={p.stock <= 0} onClick={() => { if (addToCart(p.id, qty)) nav('/cart'); }}>Buy Now</button>
+            <button className="btn btn-gold" disabled={p.stock <= 0} onClick={() => { const inCart = cart.some((c) => c.productId === p.id); if (addToCart(p.id, qty) || inCart) nav('/cart'); }}>Buy Now</button>
             <button className="btn btn-outline" onClick={() => toggleWishlist(p.id)}>{inWishlist(p.id) ? '♥ Wishlisted' : '♡ Wishlist'}</button>
           </div>
           <h3>Specifications</h3>

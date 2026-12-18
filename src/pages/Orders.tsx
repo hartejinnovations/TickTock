@@ -30,7 +30,7 @@ export function OrderConfirmation() {
       <div className="confirm-head">
         <div className="check">✓</div>
         <h1>Thank you for your order!</h1>
-        <p className="muted">Your order <b>#{o.id}</b> has been placed. A confirmation has been sent to {o.customer.email}.</p>
+        <p className="muted">Your order <b>#{o.id}</b> has been placed successfully. You can track its status anytime in your order history.</p>
       </div>
       <OrderDetails o={o} />
       <div className="row-center">

@@ -30,7 +30,7 @@ export default function Admin() {
       {tab === 'products' && (
         <>
           <button className="btn btn-gold" onClick={() => setEdit({ ...EMPTY })}>+ Add Product</button>
-          {edit && <ProductForm initial={edit} onCancel={() => setEdit(null)} onSave={(p) => { saveProduct(p); setEdit(null); }} />}
+          {edit && <ProductForm key={edit.id || 'new'} initial={edit} onCancel={() => setEdit(null)} onSave={(p) => { saveProduct(p); setEdit(null); }} />}
           <div className="table-wrap">
             <table className="admin-table">
               <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
