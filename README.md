@@ -34,7 +34,7 @@ A responsive, premium e-commerce website for buying watches. Customers can brows
 - React Router (hash routing so deep links work on static hosting)
 - Custom CSS design system (black, white and champagne gold)
 - Browser `localStorage` as the data store for products, users, cart, wishlist and orders, so the deployed site works end-to-end with no exposed API keys or database secrets
-- GitHub Actions + GitHub Pages for deployment
+- GitHub Pages (served from the `gh-pages` branch, which holds the production build) and a GitHub Actions build check on `main`
 
 ## Project structure
 
